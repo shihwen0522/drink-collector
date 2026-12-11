@@ -1,0 +1,58 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: #0d0e17;
+  color: #94b0c2;
+  font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+}
+
+main {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 12px;
+}
+
+#game {
+  width: min(960px, 100%, calc((100vh - 60px) * 4 / 3));
+  aspect-ratio: 4 / 3;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  border: 4px solid #f4f4f4;
+  box-shadow: 0 0 0 4px #1a1c2c, 0 0 0 8px #566c86;
+  background: #1a1c2c;
+  outline: none;
+  cursor: pointer;
+}
+
+.help { font-size: 13px; text-align: center; }
+
+/* 觸控按鈕：只在觸控裝置顯示 */
+.pad { display: none; width: min(480px, 100%); justify-content: space-between; align-items: center; user-select: none; }
+.pad button {
+  font: bold 18px monospace;
+  color: #f4f4f4;
+  background: #333c57;
+  border: 3px solid #f4f4f4;
+  touch-action: none;
+}
+.pad button:active { background: #566c86; }
+.dpad { display: grid; grid-template: repeat(3, 46px) / repeat(3, 46px); }
+.dpad .up { grid-area: 1 / 2; }
+.dpad .left { grid-area: 2 / 1; }
+.dpad .right { grid-area: 2 / 3; }
+.dpad .down { grid-area: 3 / 2; }
+.ab { display: flex; gap: 16px; }
+.ab button { width: 64px; height: 64px; border-radius: 50%; font-size: 22px; }
+.ab .a { background: #b13e53; }
+.ab .b { background: #3b5dc9; }
+
+@media (pointer: coarse) {
+  .pad { display: flex; }
+  .help { display: none; }
+  #game { width: min(960px, 100%); }
+}
