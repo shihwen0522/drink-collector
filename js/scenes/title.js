@@ -5,7 +5,7 @@ SC.title = {
     music('title'); this.t = 0; this.i = 0; this.confirm = false;
     this.opts = [];
     if (save.run) this.opts.push([`繼續（第${save.run.day}天）`, 'cont']);
-    this.opts.push(['新的開始', 'new'], ['飲料圖鑑', 'book']);
+    this.opts.push(['新的開始', 'new'], ['飲料圖鑑', 'book'], ['手錶收藏', 'watch']);
   },
   update(dt) {
     this.t += dt;
@@ -13,9 +13,7 @@ SC.title = {
       if (hit('a')) { sfx.ok(); newRun(); } else if (hit('b')) { sfx.sel(); this.confirm = false; }
       return;
     }
-    const n = this.opts.length;
-    if (hit('up')) { this.i = (this.i + n - 1) % n; sfx.sel(); }
-    if (hit('down')) { this.i = (this.i + 1) % n; sfx.sel(); }
+    this.i = nav(this.i, this.opts.length);
     if (hit('a')) {
       sfx.ok();
       const k = this.opts[this.i][1];
@@ -24,11 +22,12 @@ SC.title = {
         const td = run.today;
         if (td && td.phase !== 'morning') {   // 上次在一天中途離開：不能重來，直接結算這一天
           loadDay(td); day.log.push(['中途離開', '', C.gy]);
-          if (td.phase === 'ot') { addStress(12); day.log.push(['加班壓力（沒做完）', '+12', C.r]); }   // 加班到一半離開：選了不買飲料，不算沒喝到；收入拿不到，基本加班壓力照算
-          go('dayend', td.phase === 'ot' || td.phase === 'otdone' ? 'work' : day.drink ? 'late' : 'none');
+          if (td.phase === 'ot') { addStress(WORK_STRESS); day.log.push(['加班壓力（沒做完）', `+${WORK_STRESS}`, C.r]); }   // 加班到一半離開：選了不買飲料，不算沒喝到；收入拿不到，基本加班壓力照算
+          go('dayend', td.phase === 'weekend' ? 'weekend' : td.phase === 'ot' || td.phase === 'otdone' ? 'work' : day.drink ? 'late' : 'none');
         } else go('intro');
       }
       else if (k === 'new') { if (save.run) this.confirm = true; else newRun(); }
+      else if (k === 'watch') go('watchbox', 'title');
       else go('book', 'title');
     }
   },
@@ -44,18 +43,15 @@ SC.title = {
     const own = DR.filter(d => save.owned[d.id]), list = own.length ? own : [DR[0]];
     drawDrink(list[(this.t / 1.6 | 0) % list.length], 64, 100 + Math.round(Math.sin(this.t * 3) * 2), 3);
     T('今天也喝一杯吧！', 128, 14, { align:'center', size:16, color:C.w });
-    T('8-BIT 飲料收集日記', 128, 36, { align:'center', color:C.y });
-    box(130, 96, 116, 16 + this.opts.length * 14, C.k);
-    this.opts.forEach(([s], i) => {
-      if (i === this.i) spr(CUR, { x:C.y }, 136, 104 + i * 14);
-      T(s, 144, 103 + i * 14, { color: i === this.i ? C.y : C.w });
-    });
-    T(`收集 ${ownedCount()}/${DR.length}　最長紀錄 ${save.best} 天`, 128, 176, { align:'center', size:6, color:C.gy });
+    T('8-BIT 社畜收集日記', 128, 36, { align:'center', color:C.y });
+    const oy = 138 - this.opts.length * 14;   // 選單底部固定，選項變多往上長
+    menuBox(130, oy, this.opts.map(o => o[0]), this.i);
+    T(`飲料 ${ownedCount()}/${DR.length}　手錶 ${watchCount()}/${WATCHES.length}　最長紀錄 ${save.best} 天`, 128, 176, { align:'center', size:6, color:C.gy });
     if (this.confirm) {
       box(40, 70, 176, 50, C.sl);
       T('會覆蓋目前的進度喔！', 128, 78, { align:'center' });
       T('（圖鑑會保留）', 128, 90, { align:'center', size:6, color:C.gy });
-      T('A 確定　B 取消', 128, 104, { align:'center', color:C.y });
+      T(COARSE.matches ? '確定 覆蓋　返回 取消' : '空白鍵 確定　Z 取消', 128, 104, { align:'center', color:C.y });
     }
   },
 };

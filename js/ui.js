@@ -18,6 +18,40 @@ function hud(clock) {
   T(run.stress, 254, 2.5, { align:'right', color:sc });
 }
 function box(x, y, w, h, bg = C.k) { R(x, y, w, h, C.w); R(x + 1, y + 1, w - 2, h - 2, bg); }
+
+// ---- 選單共用元件 ----
+// 選單游標移動：按 prev／next 往前／往後一格，頭尾相接，回傳新的位置。prev、next 可以是一個鍵或幾個鍵的陣列
+function nav(i, n, prev = 'up', next = 'down') {
+  const any = k => [].concat(k).some(hit);
+  if (any(prev)) { i = (i + n - 1) % n; sfx.sel(); }
+  if (any(next)) { i = (i + 1) % n; sfx.sel(); }
+  return i;
+}
+// 方框選單（標題畫面、假日行程）：(x, y) 是方框左上角，一項 14 高，選到的那項有游標、變黃色
+function menuBox(x, y, items, i, h = 16 + items.length * 14) {
+  box(x, y, 116, h, C.k);
+  items.forEach((s, j) => {
+    if (j === i) spr(CUR, { x:C.y }, x + 6, y + 8 + j * 14);
+    T(s, x + 14, y + 7 + j * 14, { color: j === i ? C.y : C.w });
+  });
+}
+// 商店式面板（飲料店、影城、周邊櫃）：白框加彩色標題列，左邊店名、右邊錢包；ink 是標題列的字色
+function panel(y, h, bar, ink, title) {
+  box(6, y, 244, h);
+  R(7, y + 1, 242, 15, bar);
+  T(title, 14, y + 4.5, { color:ink, shadow:false });
+  T(`錢包 $${run.money}`, 242, y + 4.5, { align:'right', color:ink, shadow:false });
+}
+// 面板底部：文字上方 6 格畫分隔線，下面是按鍵提示，有訊息時改顯示訊息
+function panelFoot(y, msg, hint, msgColor) { R(7, y - 6, 242, 1, C.dg); T(msg || hint, 14, y, { color: msg ? msgColor : C.w }); }
+// 面板裡清單的一列：選到的那列墊深色底、畫游標；y 是這列文字的位置
+function rowSel(y, on) { if (on) { R(10, y - 2, 134, 14, C.sl); spr(CUR, { x:C.y }, 12, y + 1.5); } }
+// 收藏頁（飲料圖鑑、手錶收藏）的背景與標題列：左邊標題、右邊收集進度
+function pageHead(title, count) {
+  R(0, 0, W, H, C.nv); R(0, 0, W, 14, C.k);
+  T(title, 4, 2.5, { color:C.y });
+  T(count, 252, 2.5, { align:'right', color:C.lg });
+}
 function bld(x, y, w, h, s) {
   const sh = SHOPS[s], cx = x + w / 2;
   R(x, y, w, h, sh.wall); R(x, y, w, 2, 'rgba(0,0,0,.3)');

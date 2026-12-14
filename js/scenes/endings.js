@@ -9,7 +9,7 @@ SC.over = {
     T('壓力爆表了…', 128, 104, { align:'center', size:12, color:C.r });
     T('請了三天病假，好好休息吧。', 128, 124, { align:'center', color:C.gy });
     T(`撐了 ${run.day - 1} 天・圖鑑 ${ownedCount()}/${DR.length}（圖鑑會保留）`, 128, 142, { align:'center', size:6 });
-    if (this.t > 1 && this.t % 1 < .7) T('A 回到標題', 128, 168, { align:'center', color:C.y });
+    if (this.t > 1 && this.t % 1 < .7) T(`${KA()} 回到標題`, 128, 168, { align:'center', color:C.y });
   },
 };
 
@@ -24,6 +24,6 @@ SC.ending = {
     T('全部收集完成！', 128, 20, { align:'center', size:16 });
     T('辛苦的每一天，都有一杯飲料陪著你。', 128, 50, { align:'center' });
     T('你是真正的飲料大師！', 128, 66, { align:'center', color:C.k, shadow:false });
-    if (this.t > 1 && this.t % 1 < .7) T(this.dead ? 'A 繼續' : 'A 繼續上班', 128, 170, { align:'center', color:C.y });
+    if (this.t > 1 && this.t % 1 < .7) T(this.dead ? `${KA()} 繼續` : `${KA()} 繼續上班`, 128, 170, { align:'center', color:C.y });
   },
 };

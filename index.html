@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>今天也喝一杯吧！ 8-bit 飲料收集</title>
-<meta name="claude:search" content="8-bit 像素風網頁遊戲：扮演上班族，早上做上班小遊戲賺錢（處理公文、修 bug、蓋章、接電話、開會，每天換一種），下午三點衝出公司穿越馬路、躲開經理，到珍奶店、咖啡店、果汁吧等店家買一杯飲料犒賞自己。依天氣與星期出現限定飲料，共 23 種可收集進飲料圖鑑。復古紅白機風格的收集與動作小遊戲。">
+<title>今天也喝一杯吧！ 8-bit 社畜收集日記</title>
+<meta name="claude:search" content="8-bit 像素風網頁遊戲：扮演上班族，早上做上班小遊戲賺錢（處理公文、修 bug、蓋章、接電話、開會，每天換一種），下午三點衝出公司穿越馬路、躲開經理，到珍奶店、咖啡店、果汁吧等店家買一杯飲料犒賞自己。依天氣與星期出現限定飲料，共 23 種可收集進飲料圖鑑。週末可以去電影院看電影，收集片中的手錶。復古紅白機風格的收集與動作小遊戲。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main>
-    <canvas id="game" tabindex="0" aria-label="8-bit 飲料收集遊戲"></canvas>
+    <canvas id="game" tabindex="0" aria-label="今天也喝一杯吧！ 8-bit 社畜收集日記"></canvas>
     <div class="pad">
       <div class="dpad">
         <button data-k="up" class="up">▲</button>
@@ -20,17 +20,19 @@
         <button data-k="down" class="down">▼</button>
       </div>
       <div class="ab">
-        <button data-k="b" class="b">B</button>
-        <button data-k="a" class="a">A</button>
+        <button data-k="b" class="b">返回</button>
+        <button data-k="a" class="a">確定</button>
       </div>
     </div>
-    <p class="help">方向鍵 移動　｜　A・Z・空白鍵・Enter = A　｜　B・X・Esc = B　｜　M 靜音</p>
+    <p class="help key">方向鍵 移動　｜　空白鍵・Enter 確定　｜　Z・Esc 返回　｜　M 靜音</p>
+    <p class="help touch">十字鍵 移動　｜　確定鈕 確定・購買・互動　｜　返回鈕 取消・離開・看圖鑑</p>
   </main>
   <!-- 依序載入：後面的檔案會用到前面定義的東西 -->
   <script src="js/core.js"></script>      <!-- 畫布、調色盤、繪圖工具 -->
   <script src="js/sprites.js"></script>   <!-- 人物與圖示像素圖 -->
   <script src="js/data.js"></script>      <!-- 店家、飲料、任務、文字 -->
   <script src="js/drink.js"></script>     <!-- 飲料像素圖 -->
+  <script src="js/watch.js"></script>     <!-- 電影、手錶資料與手錶像素圖 -->
   <script src="js/state.js"></script>     <!-- 存檔、進度、場景切換 -->
   <script src="js/audio.js"></script>     <!-- 音效與音樂 -->
   <script src="js/input.js"></script>     <!-- 鍵盤與觸控 -->
@@ -41,6 +43,8 @@
   <script src="js/scenes/street.js"></script>
   <script src="js/scenes/dayend.js"></script>
   <script src="js/scenes/book.js"></script>
+  <script src="js/scenes/weekend.js"></script>
+  <script src="js/scenes/watchbox.js"></script>
   <script src="js/scenes/endings.js"></script>
   <script src="js/main.js"></script>      <!-- 主迴圈，最後載入 -->
 </body>

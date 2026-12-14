@@ -26,7 +26,7 @@ const WX = {
 };
 const WXM = { y:C.y, w:C.w, b:C.lb, c:C.cy, o:C.o, r:C.r };
 const WN = { sun:'晴天', rain:'下雨', cold:'寒流', hot:'酷暑' };
-const WD = ['一', '二', '三', '四', '五'];
+const WD = ['一', '二', '三', '四', '五', '六', '日'];
 
 function person(o, map, k = 1, hold = null) {
   const x = Math.round(o.x), y = Math.round(o.y), d = o.dir, side = d === 'left' || d === 'right';

@@ -1,14 +1,12 @@
 'use strict';
 let last = performance.now();
-const COARSE = matchMedia('(pointer: coarse)');   // 手機、平板（主要用手指操作）不自動暫停；觸控筆電仍會暫停
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (hit('m')) toggleMute();
-  const paused = !document.hasFocus() && !COARSE.matches;   // 切到別的視窗就暫停：時間、車子、音樂都停
+  const paused = !document.hasFocus() && !COARSE.matches;   // 切到別的視窗就暫停：時間、車子、音樂都停；手機、平板（COARSE，定義在 input.js）不自動暫停，觸控筆電仍會暫停
   if (!paused) SC[scene].update(dt);
   pressed.clear();
-  ctx.fillStyle = C.k; ctx.fillRect(0, 0, cv.width, cv.height);
-  g.clearRect(0, 0, W, H);
+  ctx.fillStyle = C.k; ctx.fillRect(0, 0, cv.width, cv.height);   // 小畫布 g 每次 layer() 畫完就清空，這裡不用再清
   SC[scene].draw();
   if (muted) T('靜音', 252, 182, { align:'right', size:6, color:C.gy });
   if (paused) {

@@ -5,13 +5,18 @@ const W = 256, H = 192;
 let S = 4;
 // 依實際顯示大小 × DPR 設定解析度，讓小字保持清晰
 function fit() {
-  const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
-  const w = Math.max(W, Math.round((r.width || W * 4) * d));
+  const d = window.devicePixelRatio || 1;   // clientWidth 不含邊框，量到的才是真正畫圖的區域
+  const w = Math.max(W, Math.round((cv.clientWidth || W * 4) * d));
   if (w === cv.width) return;
   cv.width = w; cv.height = Math.round(w * 3 / 4); S = w / W;
 }
 fit();
 if (window.ResizeObserver) { const ro = new ResizeObserver(fit); ro.observe(cv); } else addEventListener('resize', fit);
+// 瀏覽器縮放或把視窗拖到另一個螢幕時，DPR 會變但畫布的 CSS 大小可能沒變，ResizeObserver 不會通知，要另外監聽
+(function watchDpr() {
+  const mq = matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+  if (mq.addEventListener) mq.addEventListener('change', () => { fit(); watchDpr(); }, { once:true });
+})();
 const buf = document.createElement('canvas'); buf.width = W; buf.height = H;
 const g = buf.getContext('2d');
 const FONT = "'DotGothic16','Microsoft JhengHei','PingFang TC',monospace";
@@ -24,13 +29,16 @@ function layer() {
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(buf, 0, 0, cv.width, cv.height);
   g.clearRect(0, 0, W, H);
+  if (!texts.length) return;
   ctx.textBaseline = 'top';
+  let font = '';   // 字型字串每次指定都要重新解析，大小沒變就不重設
   for (const [s, x, y, o] of texts) {
-    ctx.font = `${(o.size || 8) * S}px ${FONT}`;
+    const f = `${(o.size || 8) * S}px ${FONT}`;
+    if (f !== font) ctx.font = font = f;
     ctx.textAlign = o.align || 'left';
-    const X = x * S, Y = y * S, a = o.max ? [o.max * S] : [];
-    if (o.shadow !== false) { ctx.fillStyle = C.k; ctx.fillText(s, X + S * .75, Y + S * .75, ...a); }
-    ctx.fillStyle = o.color || C.w; ctx.fillText(s, X, Y, ...a);
+    const X = x * S, Y = y * S, m = o.max ? o.max * S : undefined;
+    if (o.shadow !== false) { ctx.fillStyle = C.k; ctx.fillText(s, X + S * .75, Y + S * .75, m); }
+    ctx.fillStyle = o.color || C.w; ctx.fillText(s, X, Y, m);
   }
   texts = [];
 }
@@ -45,8 +53,10 @@ function spr(rows, map, x, y, flip = false, k = 1) {
   }
 }
 const ov = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-const wrap = (s, n) => s.match(new RegExp(`.{1,${n}}`, 'gu')) || [''];
+const WRAP = new Map();   // 每幀都會斷行同一段說明文字，結果記起來不重算
+const wrap = (s, n) => { const k = n + '|' + s; let r = WRAP.get(k); if (!r) WRAP.set(k, r = s.match(new RegExp(`.{1,${n}}`, 'gu')) || ['']); return r; };
 const pick = a => a[Math.random() * a.length | 0];
+const shuf = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(v => v[1]);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pad = n => String(n).padStart(2, '0');
 const rnd = (a, b) => a + Math.random() * (b - a);

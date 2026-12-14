@@ -8,6 +8,7 @@ const ZONES = [
 ];
 const blocked = (x, y) => { const f = { x:x + 1, y:y + 10, w:8, h:4 }; return f.y < 58 || f.y + 4 > 192 || f.x < 0 || f.x + 8 > W || SOLID.some(s => ov(f, s)); };
 const CARC = [C.r, C.bl, C.gr, C.w, C.o, C.te, C.pu];
+const pSpeed = () => day.weather === 'rain' ? 50 : 56;   // 主角走路速度
 
 SC.street = {
   enter(arg) {
@@ -20,7 +21,7 @@ SC.street = {
     this.lanes = [{ y:79, dir:1, v:(52 + Math.random() * 18) * f * rf, cd:.2 }, { y:98, dir:-1, v:(46 + Math.random() * 18) * f * rf, cd:1 }];
     this.cars = [];
     this.boss = run.day >= 2 && day.wd !== 4 ? { x:8, y:106, dir:'right', mv:true, anim:0, wait:0, sp:Math.min(46, 20 + run.day * 3), say:0 } : null;
-    this.drops = Array.from({ length:70 }, () => ({ x:Math.random() * W, y:Math.random() * H }));
+    this.drops = day.weather === 'rain' ? Array.from({ length:70 }, () => ({ x:Math.random() * W, y:Math.random() * H })) : null;   // 只有下雨天才有雨滴
     this.say(day.mate ? '跟同事一起去買飲料！' : day.wd === 4 ? '週五！經理今天請假～' : day.cart ? '咦？好像有神秘攤車出現了！' : '下午三點，飲料時間！', 2.5);
   },
   say(text, t = 2) { this.msg = { text, t }; },
@@ -55,7 +56,8 @@ SC.street = {
     p.mv = !!(vx || vy);
     if (p.mv) {
       p.dir = vx ? (vx < 0 ? 'left' : 'right') : (vy < 0 ? 'up' : 'down');
-      const sp = (day.weather === 'rain' ? 50 : 56) * (vx && vy ? .707 : 1);
+      const okX = vx && !blocked(p.x + vx, p.y), okY = vy && !blocked(p.x, p.y + vy);
+      const sp = pSpeed() * (okX && okY ? .707 : 1);   // 斜走貼牆時只剩一軸能動，不打折
       const nx = p.x + vx * sp * dt; if (!blocked(nx, p.y)) p.x = nx;
       const ny = p.y + vy * sp * dt; if (!blocked(p.x, ny)) p.y = ny;
       p.anim += dt;
@@ -88,11 +90,12 @@ SC.street = {
     const b = this.boss;
     if (b) {
       b.say = Math.max(0, b.say - dt);
+      const chase = run.day >= 4 && fy >= 114 && fy <= 128 && Math.abs(p.x - b.x) < 70 && p.inv <= 0;
+      if (chase) b.wait = 0;   // 發現主角就不發呆，直接追
       if (b.wait > 0) { b.wait -= dt; b.mv = false; }
       else {
         b.mv = true; b.anim += dt;
-        const chase = run.day >= 4 && fy >= 110 && fy <= 128 && Math.abs(p.x - b.x) < 70 && p.inv <= 0;
-        if (chase) { const d = Math.sign(p.x - b.x); b.dir = d < 0 ? 'left' : 'right'; b.x += d * b.sp * .9 * dt; }
+        if (chase) { const d = Math.sign(p.x - b.x); b.dir = d < 0 ? 'left' : 'right'; b.x = clamp(b.x + d * Math.min(b.sp * 1.3, pSpeed() * .9) * dt, 4, 240); }   // 追人最快是主角的九成，直線跑一定甩得掉
         else {
           b.x += (b.dir === 'right' ? 1 : -1) * b.sp * dt;
           if (b.x > 240) { b.x = 240; b.dir = 'left'; } else if (b.x < 4) { b.x = 4; b.dir = 'right'; }
@@ -118,10 +121,9 @@ SC.street = {
     sfx.ok(); this.shop = { s:z.s, i:0, list:DR.filter(d => d.s === z.s), msg:'', mt:0 };
   },
   shopUpdate(dt) {
-    const sh = this.shop, n = sh.list.length;
+    const sh = this.shop;
     if ((sh.mt -= dt) <= 0) sh.msg = '';
-    if (hit('up')) { sh.i = (sh.i + n - 1) % n; sfx.sel(); }
-    if (hit('down')) { sh.i = (sh.i + 1) % n; sfx.sel(); }
+    sh.i = nav(sh.i, sh.list.length);
     if (hit('b')) { sfx.sel(); this.shop = null; return; }
     if (hit('a')) {
       const d = sh.list[sh.i];
@@ -133,7 +135,8 @@ SC.street = {
       save.owned[d.id] = (save.owned[d.id] || 0) + 1;
       const before = run.stress; addStress(-heal(d));
       day.drink = d; day.isNew = isNew;
-      day.log.push([day.mate ? `${d.n} ×2（揪同事）` : d.n, `-$${pay}`, C.y], ['療癒效果', `-${before - run.stress}`, C.gr]);
+      day.log.push([day.mate ? `${d.n} ×2（揪同事）` : d.n, `-$${pay}`, C.y]);
+      if (before > run.stress) day.log.push(['療癒效果', `-${before - run.stress}`, C.gr]);   // 壓力本來就是 0 時不列「-0」
       saveDay('street');   // 圖鑑、錢、壓力一起存，重新整理不能重買
       this.shop = null; sfx.coin();
       this.anim = { d, isNew, heal: before - run.stress, t:0, tick:-1, fan:false };
@@ -173,7 +176,7 @@ SC.street = {
       if (day.weather === 'cold' && this.t % 1.2 < .4 && p.dir !== 'up') R(p.x + (p.dir === 'left' ? -2 : p.dir === 'right' ? 10 : 4), p.y + 6, 2, 2, 'rgba(244,244,244,.8)');
     }]);
     ents.sort((a, b) => a[0] - b[0]).forEach(e => e[1]());
-    if (day.weather === 'rain') { R(0, 14, W, H, 'rgba(26,28,44,.22)'); for (const d of this.drops) R(d.x, d.y, 1, 3, 'rgba(115,239,247,.6)'); }
+    if (this.drops) { R(0, 14, W, H, 'rgba(26,28,44,.22)'); for (const d of this.drops) R(d.x, d.y, 1, 3, 'rgba(115,239,247,.6)'); }
     if (day.weather === 'cold') R(0, 14, W, H, 'rgba(65,166,246,.12)');
     if (day.weather === 'hot') R(0, 14, W, H, 'rgba(239,125,87,.12)');
     if (this.flash > 0) R(0, 0, W, H, 'rgba(177,62,83,.35)');
@@ -183,9 +186,9 @@ SC.street = {
     const b = this.boss;
     if (b && b.say > 0) { const bx = clamp(b.x + 5, 34, W - 34); box(bx - 32, b.y - 14, 64, 12, C.w); T('上班時間跑去哪？', bx, b.y - 12, { align:'center', size:6, color:C.k, shadow:false }); }
     if (this.zone && !this.shop) {
-      box(p.x + 1, p.y - 11, 9, 9, C.w); T('A', p.x + 5.5, p.y - 10, { align:'center', size:6, color:C.k, shadow:false });
+      const ka = KA(), bw = ka.length * 6 + 4; box(p.x + 5.5 - bw / 2, p.y - 11, bw, 9, C.w); T(ka, p.x + 5.5, p.y - 10, { align:'center', size:6, color:C.k, shadow:false });
     }
-    const label = this.zone ? (this.zone.t === 'office' ? (day.drink ? 'A 回公司（今天任務完成）' : '公司門口') : `A 進入 ${SHOPS[this.zone.s].n}`) : '';
+    const label = this.zone ? (this.zone.t === 'office' ? (day.drink ? `${KA()} 回公司（今天任務完成）` : '公司門口') : `${KA()} 進入 ${SHOPS[this.zone.s].n}`) : '';
     const text = this.msg ? this.msg.text : label;
     if (text) { R(0, 178, W, 14, 'rgba(26,28,44,.85)'); T(text, 128, 180, { align:'center', size:8, color: this.msg ? C.w : C.y }); }
     if (this.shop) { layer(); this.drawShop(); }
@@ -235,7 +238,7 @@ SC.street = {
     T(d.n, 128, 134, { align:'center', size:8 });
     if (happy) {
       T('呼～活過來了！', 128, 28, { align:'center', size:12, color:C.y });
-      T(`壓力 -${a.heal}`, 128, 147, { align:'center', size:8, color:C.lg });
+      if (a.heal > 0) T(`壓力 -${a.heal}`, 128, 147, { align:'center', size:8, color:C.lg });
       if (a.isNew && t % .5 < .32) T('NEW!', 128, 159, { align:'center', size:8, color:C.o });
     }
   },
@@ -256,13 +259,10 @@ SC.street = {
   drawShop() {
     const sh = this.shop, S0 = SHOPS[sh.s], d = sh.list[sh.i], av = avail(d), own = !!save.owned[d.id];
     R(0, 0, W, H, 'rgba(26,28,44,.6)');
-    box(6, 16, 244, 172);
-    R(7, 17, 242, 15, S0.a1);
-    T(S0.n, 14, 20.5, { color: S0.a1 === C.pu ? C.y : C.k, shadow:false });
-    T(`錢包 $${run.money}`, 242, 20.5, { align:'right', color: S0.a1 === C.pu ? C.y : C.k, shadow:false });
+    panel(16, 172, S0.a1, S0.a1 === C.pu ? C.y : C.k, S0.n);
     sh.list.forEach((x, i) => {
       const y = 38 + i * 16, a = avail(x), o = !!save.owned[x.id];
-      if (i === sh.i) { R(10, y - 2, 134, 14, C.sl); spr(CUR, { x:C.y }, 12, y + 1.5); }
+      rowSel(y, i === sh.i);
       if (!o && a) spr(STAR, { y:C.y }, 18, y + 2.5);
       T(x.n, 26, y + 0.5, { color: !a ? C.dg : run.money < cost(x) ? C.gy : C.w, max:84 });
       T(a ? `$${cost(x)}` : '限定', 140, y + 0.5, { align:'right', size:8, color: !a ? C.o : run.money < cost(x) ? C.r : C.y });
@@ -276,7 +276,6 @@ SC.street = {
       T(`$${cost(d)}${day.mate ? '（兩杯）' : ''}・壓力 -${heal(d)}`, 197, 116, { align:'center', size:6, color:C.y });
       wrap(d.d, 14).slice(0, 3).forEach((l, i) => T(l, 197, 128 + i * 9, { align:'center', size:6, color:C.gy }));
     } else T(HINT[d.cond], 197, 118, { align:'center', size:6, color:C.o });
-    R(7, 164, 242, 1, C.dg);
-    T(sh.msg || 'A 購買　B 離開', 14, 170, { color: sh.msg ? C.r : C.w });
+    panelFoot(170, sh.msg, `${KA()} 購買　${KB()} 離開`, C.r);
   },
 };

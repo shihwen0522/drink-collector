@@ -18,7 +18,7 @@ main {
 }
 
 #game {
-  width: min(960px, 100%, calc((100vh - 60px) * 4 / 3));
+  width: min(960px, 100%, calc((100vh - 72px) * 4 / 3));
   aspect-ratio: 4 / 3;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
@@ -30,9 +30,18 @@ main {
 }
 
 .help { font-size: 13px; text-align: center; }
+.help.touch { display: none; }
 
 /* 觸控按鈕：只在觸控裝置顯示 */
-.pad { display: none; width: min(480px, 100%); justify-content: space-between; align-items: center; user-select: none; }
+/* 長按不選字、不跳 iOS 的放大鏡／分享選單、不閃點擊高亮
+   整頁都設：iPhone 長按時選取範圍會擴到旁邊的說明文字，只設在按鈕上擋不住 */
+body, body * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pad { display: none; width: min(480px, 100%); justify-content: space-between; align-items: center; }
 .pad button {
   font: bold 18px monospace;
   color: #f4f4f4;
@@ -40,19 +49,20 @@ main {
   border: 3px solid #f4f4f4;
   touch-action: none;
 }
-.pad button:active { background: #566c86; }
+.pad button.on { background: #566c86; }   /* 由 input.js 依手指位置切換，滑動換鈕時亮的是手指下那顆 */
 .dpad { display: grid; grid-template: repeat(3, 46px) / repeat(3, 46px); }
 .dpad .up { grid-area: 1 / 2; }
 .dpad .left { grid-area: 2 / 1; }
 .dpad .right { grid-area: 2 / 3; }
 .dpad .down { grid-area: 3 / 2; }
 .ab { display: flex; gap: 16px; }
-.ab button { width: 64px; height: 64px; border-radius: 50%; font-size: 22px; }
+.ab button { width: 64px; height: 64px; border-radius: 50%; font-size: 18px; }
 .ab .a { background: #b13e53; }
 .ab .b { background: #3b5dc9; }
 
 @media (pointer: coarse) {
   .pad { display: flex; }
-  .help { display: none; }
+  .help.key { display: none; }
+  .help.touch { display: block; }
   #game { width: min(960px, 100%); }
 }
