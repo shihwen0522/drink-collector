@@ -8,7 +8,7 @@ SC.over = {
     person(stand(113, 50), GM, 3);
     T('壓力爆表了…', 128, 104, { align:'center', size:12, color:C.r });
     T('請了三天病假，好好休息吧。', 128, 124, { align:'center', color:C.gy });
-    T(`撐了 ${run.day - 1} 天・圖鑑 ${ownedCount()}/${DR.length}（圖鑑會保留）`, 128, 142, { align:'center', size:6 });
+    T(`撐了 ${run.day - 1} 天・飲料 ${ownedCount()}/${DR.length}・手錶 ${watchCount()}/${WATCHES.length}（圖鑑會保留）`, 128, 142, { align:'center', size:6 });
     if (this.t > 1 && this.t % 1 < .7) T(`${KA()} 回到標題`, 128, 168, { align:'center', color:C.y });
   },
 };

@@ -34,11 +34,29 @@ const DR = [
   ['sp1','彩虹氣泡飲',5,120,50,'glass','#41a6f6','','rainbow','cart','七彩分層，喝了好像會發光。'],
   ['sp2','粉粿黑糖奶茶',5,200,75,'plastic','#c49a6c','#3a2418','tiger+cube','cart','黑糖熬煮的手工粉粿泡在濃醇奶茶裡，攤車限定的頂級享受。'],
 ].map(([id, n, s, p, h, cup, liq, acc, top, cond, d]) => ({ id, n, s, p, h, cup, liq, acc, top, cond, d }));
-const HINT = { cold:'寒流來襲的日子才有', hot:'熱到融化的酷暑限定', fri:'週五才喝得到', cart:'偶爾出現的神秘攤車…', mate:'要揪同事一起來才買得到', stress:'做完工作時壓力 70 以上才有' };
+// 季節：每 14 天（兩週）換一季，春 → 夏 → 秋 → 冬輪流，56 天一輪。第 1 天是週一，所以每季都從週一開始
+// wx：這一季每種天氣的機率（%），加起來 100；hi：換季第一天早上的提示
+const SEASON_LEN = 14;
+const SEASONS = [
+  { n:'春', c:C.lg, wx:{ sun:45, rain:30, plum:15, cold:10 }, hi:'春天來了！梅雨季也快到了…' },
+  { n:'夏', c:C.o, wx:{ sun:30, rain:20, hot:40, typhoon:10 }, hi:'入夏了！小心酷暑和颱風' },
+  { n:'秋', c:C.y, wx:{ sun:50, rain:15, wind:20, hot:10, cold:5 }, hi:'秋天到了，秋老虎還沒走…' },
+  { n:'冬', c:C.cy, wx:{ sun:30, rain:15, cold:40, damp:15 }, hi:'冬天來了，寒流和濕冷輪流報到' },
+];
+const seasonOf = n => SEASONS[Math.floor((n - 1) / SEASON_LEN) % SEASONS.length];
+const seasonDay = n => (n - 1) % SEASON_LEN + 1;   // 這一季的第幾天（1–14）
+function rollWeather(n) {
+  const wx = seasonOf(n).wx; let r = Math.random() * 100;
+  for (const k in wx) if ((r -= wx[k]) < 0) return k;
+  return 'sun';
+}
+const HINT = { cold:'寒流天才有・冬天最常見', hot:'酷暑天才有・夏天最常見', fri:'週五才喝得到', cart:'偶爾出現的神秘攤車…', mate:'要揪同事一起來才買得到', stress:'做完工作時壓力 70 以上才有' };
 
 // 早晨的厭世小事
 const LINES = ['鬧鐘按掉了三次才起床…', '捷運擠到快變成紙片人。', '早會開了一個半小時。', '信箱裡有 87 封未讀信件。', '經理說：「這個今天要喔。」', '隔壁同事又在吃韭菜盒。', '電腦突然要更新 47 個項目。', '午餐排隊排了二十分鐘。', '印表機又卡紙了。',
   '凌晨三點被 on-call 叫醒。', 'PM 說：「這個應該很簡單吧？」', '在我電腦上明明可以跑啊…', '昨天的 code 今天看不懂了。', 'CI 又紅了，但沒人動過。', '週五下午有人說要上版。', 'Merge conflict 三百行。', '測試環境又被誰弄壞了。', '需求在上線前一天改了。', '同事請你幫忙「看一下」。', '修一個 bug 生出兩個。', 'Code review 留了 42 則。'];
+
+const LINES_TY = ['宣布停班停課，颱風假！', '窗外風雨交加，今天不用出門。', '公司群組：今天停班，注意安全。'];   // 颱風假早晨
 
 // 假日早晨的小確幸
 const LINES_WE = ['睡到自然醒，好幸福。', '終於不用聽鬧鐘了。', '手機裡沒有經理的訊息。', '窗外的陽光剛剛好。', '今天要穿睡衣一整天嗎？', '冰箱裡只剩一瓶乳酸飲料。', '聽說影城有好片重映。', '把一週的衣服都洗好了。'];

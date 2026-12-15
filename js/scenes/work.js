@@ -11,10 +11,11 @@ SC.work = {
   enter(arg) {
     this.ot = arg === 'ot';
     this.task = this.ot ? drawTask('otBag', day.task) : TASKS[day.task] ? day.task : 'doc';
-    this.intro = true; this.it = 0; this.t = -.8; this.dur = 15;   // 先顯示介紹橫幅，按確定後倒數 0.8 秒開始
+    this.intro = true; this.it = 0; this.t = -.8; this.at = 0;   // 先顯示介紹橫幅，按確定後倒數 0.8 秒開始
+    this.dur = this.task === 'order' ? 10 : 15;   // 記飲料訂單看訂單時時間會停住，總時間短一點
     this.done = 0; this.miss = 0; this.shake = 0; this.end = false; this.et = 0; this.choice = 0;
     this.msg = ''; this.mt = 0; this.mc = C.r; this.nod = 0;
-    this.mate = !this.ot && Math.random() < .45; this.rej = 0; this.acc = 0;   // 做完工作時同事隨機出現
+    this.mate = !this.ot && !stayWeek(run.day) && Math.random() < .45; this.rej = 0; this.acc = 0;   // 做完工作時同事隨機出現
     this[this.task + 'Init']();
     music('work');
     saveDay(this.ot ? 'ot' : 'work');
@@ -329,7 +330,7 @@ SC.work = {
   banner(tk) {
     R(0, 17, W, H - 17, 'rgba(26,28,44,.6)');
     R(0, 34, W, 126, C.k); R(0, 34, W, 2, C.y); R(0, 158, W, 2, C.y);
-    T(this.ot ? '加班工作・約 15 秒' : '今天的工作・約 15 秒', 128, 40, { align:'center', size:6, color:C.cy });
+    T(`${this.ot ? '加班工作' : '今天的工作'}・約 ${this.dur} 秒`, 128, 40, { align:'center', size:6, color:C.cy });
     T(tk.n, 128, 49, { align:'center', size:12, color:C.y });
     T(tk.scene, 128, 66, { align:'center', color:C.w, max:240 });
     const n = tk.how.length, y0 = 80 + (3 - n) * 6.5;   // 操作說明 2～3 行，置中在同一塊區域
@@ -359,15 +360,20 @@ SC.work = {
       return;
     }
     if (this.intro) { this.it += dt; if (this.it > .4 && hit('a')) { this.intro = false; sfx.ok(); } return; }   // 介紹橫幅：計時還沒開始
-    this.t += dt; this.shake = Math.max(0, this.shake - dt); this.mt = Math.max(0, this.mt - dt); this.nod = Math.max(0, this.nod - dt);
+    const hold = this.t >= 0 && this.task === 'order' && this.os === 'show';   // 記飲料訂單在看同事點什麼時，上班時間停住
+    if (!hold) this.t += dt;
+    this.at += dt;   // 動畫用的時間（窗外下雨），時間停住時照樣動
+    this.shake = Math.max(0, this.shake - dt); this.mt = Math.max(0, this.mt - dt); this.nod = Math.max(0, this.nod - dt);
     if (this.t < 0) return;
     if (this.t >= this.dur) {
       this.end = true; music(null); sfx.fan();
-      this.earn = 60 + this.done * TASKS[this.task].pay; this.ws = WORK_STRESS + this.miss * 2;
+      const phone = !this.ot && day.stayEv === 'phone';   // 留守驚喜：一個人代接全公司電話，收入 ×1.5、壓力 +5
+      this.earn = Math.round((60 + this.done * TASKS[this.task].pay) * (phone ? 1.5 : 1)); this.ws = WORK_STRESS + this.miss * 2 + (phone ? 5 : 0);
       run.money += this.earn; addStress(this.ws);
       if (!this.ot) day.ws = run.stress;   // 做完工作時的壓力，決定能不能買黑糖
       const tk = TASKS[this.task];
-      day.log.push([`${this.ot ? '加班' : ''}${tk.done} ${this.done} ${tk.unit}`, `+$${this.earn}`, C.lg], [this.ot ? '加班壓力' : '工作壓力', `+${this.ws}`, C.r]);
+      day.log.push([`${this.ot ? '加班' : ''}${tk.done} ${this.done} ${tk.unit}${phone ? '・代接電話' : ''}`, `+$${this.earn}`, C.lg], [this.ot ? '加班壓力' : '工作壓力', `+${this.ws}`, C.r]);
+      if (!this.ot && stayWeek(run.day)) { run.money += STAY_PAY; day.log.push(['留守津貼', `+$${STAY_PAY}`, C.lg]); }   // 同事都去北海道了，一個人顧辦公室
       saveDay(this.ot ? 'otdone' : 'pm');
       return;
     }
@@ -376,9 +382,9 @@ SC.work = {
   draw() {
     const sx = this.shake > 0 ? (Math.random() * 4 - 2) | 0 : 0, tk = TASKS[this.task];
     R(0, 0, W, H, C.gy); R(0, 140, W, 52, C.dg); R(0, 140, W, 2, C.sl);
-    const sky = this.ot ? C.pu : { sun:C.lb, rain:C.dg, cold:'#a9c6e8', hot:C.o }[day.weather];
+    const sky = this.ot ? C.pu : { sun:C.lb, rain:C.dg, cold:'#a9c6e8', hot:C.o, plum:C.sl, typhoon:C.sl, wind:'#8fc9e0', damp:C.gy }[day.weather];
     R(10, 22, 38, 34, C.w); R(12, 24, 34, 30, sky); R(28, 24, 2, 30, C.w);
-    if (day.weather === 'rain') for (let i = 0; i < 8; i++) R(14 + (i * 7) % 30, 26 + ((i * 11 + this.t * 60) % 26), 1, 3, C.cy);
+    if (wet(day.weather)) for (let i = 0; i < 8; i++) R(14 + (i * 7) % 30, 26 + ((i * 11 + this.at * 60) % 26), 1, 3, C.cy);
     // 待辦堆（左）與完成堆（右）
     const left = Math.max(2, 30 - this.done * 3);
     for (let i = 0; i < left; i += 2) R(24, 116 - i, 22, 2, i % 4 ? C.w : C.pa);

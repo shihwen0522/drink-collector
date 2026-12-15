@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>今天也喝一杯吧！ 8-bit 社畜收集日記</title>
-<meta name="claude:search" content="8-bit 像素風網頁遊戲：扮演上班族，早上做上班小遊戲賺錢（處理公文、修 bug、蓋章、接電話、開會，每天換一種），下午三點衝出公司穿越馬路、躲開經理，到珍奶店、咖啡店、果汁吧等店家買一杯飲料犒賞自己。依天氣與星期出現限定飲料，共 23 種可收集進飲料圖鑑。週末可以去電影院看電影，收集片中的手錶。復古紅白機風格的收集與動作小遊戲。">
+<meta name="claude:search" content="8-bit 像素風網頁遊戲：扮演上班族，早上玩上班小遊戲賺錢（處理公文、修 bug、蓋章、接電話、開會、記飲料訂單、修印表機，輪流出現），下午三點衝出公司、穿越馬路、躲開經理，到手搖店、咖啡店、果汁吧、便利商店買一杯飲料降壓。依季節天氣與星期出現限定飲料，共 23 種收進圖鑑；週末可以去影城看電影、買片中的手錶收藏；冬天還有北海道員工旅遊，滑雪、泡溫泉、收集北海道限定飲料和伴手禮。復古紅白機風格的收集與動作小遊戲。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -33,6 +33,7 @@
   <script src="js/data.js"></script>      <!-- 店家、飲料、任務、文字 -->
   <script src="js/drink.js"></script>     <!-- 飲料像素圖 -->
   <script src="js/watch.js"></script>     <!-- 電影、手錶資料與手錶像素圖 -->
+  <script src="js/hokkaido.js"></script>  <!-- 冬季員工旅遊：日期判斷、北海道飲料、伴手禮、行程 -->
   <script src="js/state.js"></script>     <!-- 存檔、進度、場景切換 -->
   <script src="js/audio.js"></script>     <!-- 音效與音樂 -->
   <script src="js/input.js"></script>     <!-- 鍵盤與觸控 -->
@@ -44,7 +45,8 @@
   <script src="js/scenes/dayend.js"></script>
   <script src="js/scenes/book.js"></script>
   <script src="js/scenes/weekend.js"></script>
-  <script src="js/scenes/watchbox.js"></script>
+  <script src="js/scenes/trip.js"></script>
+  <script src="js/scenes/tripgames.js"></script>
   <script src="js/scenes/endings.js"></script>
   <script src="js/main.js"></script>      <!-- 主迴圈，最後載入 -->
 </body>

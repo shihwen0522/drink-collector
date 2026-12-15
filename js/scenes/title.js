@@ -5,7 +5,7 @@ SC.title = {
     music('title'); this.t = 0; this.i = 0; this.confirm = false;
     this.opts = [];
     if (save.run) this.opts.push([`繼續（第${save.run.day}天）`, 'cont']);
-    this.opts.push(['新的開始', 'new'], ['飲料圖鑑', 'book'], ['手錶收藏', 'watch']);
+    this.opts.push(['新的開始', 'new'], ['圖鑑', 'book']);
   },
   update(dt) {
     this.t += dt;
@@ -23,11 +23,10 @@ SC.title = {
         if (td && td.phase !== 'morning') {   // 上次在一天中途離開：不能重來，直接結算這一天
           loadDay(td); day.log.push(['中途離開', '', C.gy]);
           if (td.phase === 'ot') { addStress(WORK_STRESS); day.log.push(['加班壓力（沒做完）', `+${WORK_STRESS}`, C.r]); }   // 加班到一半離開：選了不買飲料，不算沒喝到；收入拿不到，基本加班壓力照算
-          go('dayend', td.phase === 'weekend' ? 'weekend' : td.phase === 'ot' || td.phase === 'otdone' ? 'work' : day.drink ? 'late' : 'none');
+          go('dayend', td.phase === 'weekend' ? 'weekend' : td.phase === 'trip' ? 'trip' : td.phase === 'ot' || td.phase === 'otdone' ? 'work' : day.drink ? 'late' : 'none');
         } else go('intro');
       }
       else if (k === 'new') { if (save.run) this.confirm = true; else newRun(); }
-      else if (k === 'watch') go('watchbox', 'title');
       else go('book', 'title');
     }
   },

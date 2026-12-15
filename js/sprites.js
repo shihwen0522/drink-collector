@@ -23,9 +23,15 @@ const WX = {
   rain: ['..www....','.wwwww...','wwwwwwww.','wwwwwwwww','.wwwwwww.','.........','.b..b..b.','b..b..b..','.........'],
   cold: ['....c....','.c..c..c.','..c.c.c..','...ccc...','ccccccccc','...ccc...','..c.c.c..','.c..c..c.','....c....'],
   hot: ['....o....','.o.....o.','...rrr...','..rrrrr..','o.rrrrr.o','..rrrrr..','...rrr...','.o.....o.','....o....'],
+  // 季節限定天氣（見 data.js 的 SEASONS）
+  plum: ['..ddddd..','.ddddddd.','ddddddddd','.ddddddd.','b.b.b.b.b','.b.b.b.b.','b.b.b.b.b','.b.b.b.b.','b.b.b.b.b'],   // 春：梅雨，烏雲下大雨
+  typhoon: ['..cccc...','.c....c..','c..ccc.c.','c.c...cc.','c.c.c..c.','c.cc..c..','.c...c...','..ccc....','.........'],   // 夏：颱風，漩渦
+  wind: ['.........','wwwwww...','......w..','wwwwwww..','.......w.','.wwww....','.....w.o.','wwwww.oo.','.......o.'],   // 秋：起風，風線和落葉
+  damp: ['..ggg....','.ggggg...','ggggggg..','ggggggggg','.ggggggg.','.........','..c...c..','....c....','.c....c..'],   // 冬：濕冷，陰天飄毛毛雨
 };
-const WXM = { y:C.y, w:C.w, b:C.lb, c:C.cy, o:C.o, r:C.r };
-const WN = { sun:'晴天', rain:'下雨', cold:'寒流', hot:'酷暑' };
+const WXM = { y:C.y, w:C.w, b:C.lb, c:C.cy, o:C.o, r:C.r, g:C.gy, d:C.dg };
+const WN = { sun:'晴天', rain:'下雨', cold:'寒流', hot:'酷暑', plum:'梅雨', typhoon:'颱風', wind:'起風', damp:'濕冷' };
+const wet = w => w === 'rain' || w === 'plum' || w === 'typhoon';   // 會下雨的天氣（窗外、街上畫雨滴）
 const WD = ['一', '二', '三', '四', '五', '六', '日'];
 
 function person(o, map, k = 1, hold = null) {

@@ -9,8 +9,9 @@ function hud(clock) {
   R(0, 0, W, 13, C.k); R(0, 13, W, 1, C.dg);
   T(`第${run.day}天 週${WD[day.wd]}`, 3, 2.5);
   spr(WX[day.weather], WXM, 66, 2);
+  const se = seasonOf(run.day); T(se.n, 78, 2.5, { color:se.c });   // 天氣圖示右邊的季節
   T(clock, 112, 2.5, { align:'center', color:C.y });
-  T('$' + run.money, 180, 2.5, { align:'right', max:54, color:C.lg });   // 靠右貼著「壓力」，位數變多往左長，超過時壓縮字寬，不會壓到時鐘或壓力
+  T(money(run.money), 180, 2.5, { align:'right', max:54, color:C.lg });   // 靠右貼著「壓力」，位數變多往左長，超過時壓縮字寬，不會壓到時鐘或壓力
   const sc = stressColor(run.stress);
   T('壓力', 184, 2.5, { color:C.gy });
   R(203, 4, 32, 6, C.sl);
@@ -40,20 +41,19 @@ function panel(y, h, bar, ink, title) {
   box(6, y, 244, h);
   R(7, y + 1, 242, 15, bar);
   T(title, 14, y + 4.5, { color:ink, shadow:false });
-  T(`錢包 $${run.money}`, 242, y + 4.5, { align:'right', color:ink, shadow:false });
+  T(`錢包 ${money(run.money)}`, 242, y + 4.5, { align:'right', color:ink, shadow:false });
 }
 // 面板底部：文字上方 6 格畫分隔線，下面是按鍵提示，有訊息時改顯示訊息
 function panelFoot(y, msg, hint, msgColor) { R(7, y - 6, 242, 1, C.dg); T(msg || hint, 14, y, { color: msg ? msgColor : C.w }); }
 // 面板裡清單的一列：選到的那列墊深色底、畫游標；y 是這列文字的位置
 function rowSel(y, on) { if (on) { R(10, y - 2, 134, 14, C.sl); spr(CUR, { x:C.y }, 12, y + 1.5); } }
-// 收藏頁（飲料圖鑑、手錶收藏）的背景與標題列：左邊標題、右邊收集進度
-function pageHead(title, count) {
+// 圖鑑（飲料、手錶分頁）的背景與標題列：左邊留給分頁鈕（SC.book.draw 畫），右邊收集進度
+function pageHead(count) {
   R(0, 0, W, H, C.nv); R(0, 0, W, 14, C.k);
-  T(title, 4, 2.5, { color:C.y });
   T(count, 252, 2.5, { align:'right', color:C.lg });
 }
-function bld(x, y, w, h, s) {
-  const sh = SHOPS[s], cx = x + w / 2;
+function bld(x, y, w, h, s) {   // s：SHOPS 的編號，或直接給 { n, wall, a1, a2 }（小樽的店）
+  const sh = typeof s === 'number' ? SHOPS[s] : s, cx = x + w / 2;
   R(x, y, w, h, sh.wall); R(x, y, w, 2, 'rgba(0,0,0,.3)');
   R(x + 3, y + 3, w - 6, 11, C.k);
   T(sh.n, cx, y + 4.5, { align:'center', color:C.y, shadow:false, max:w - 8 });

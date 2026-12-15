@@ -2,8 +2,8 @@
 'use strict';
 // 有吸管的杯子：塑膠杯、圓頂杯、玻璃杯
 const hasStraw = d => ['plastic', 'dome', 'glass'].includes(d.cup);
-function drawDrink(d, x, y, k = 1, sil = false) {
-  const P = (dx, dy, w, h, c) => { g.fillStyle = sil ? C.k : c; g.fillRect(Math.round(x + dx * k), Math.round(y + dy * k), w * k, h * k); };
+function drawDrink(d, x, y, k = 1, sil = false) { icon(d, x, y, k, sil, P => paintDrink(d, P)); }
+function paintDrink(d, P) {
   const L = d.liq, A = d.acc || C.w, hl = 'rgba(255,255,255,.35)';
   const steam = () => { P(4, 0, 1, 1, C.gy); P(5, 1, 1, 1, C.gy); P(7, 0, 1, 1, C.gy); P(6, 1, 1, 1, C.gy); };
   switch (d.cup) {

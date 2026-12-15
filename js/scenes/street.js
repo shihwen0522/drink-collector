@@ -8,7 +8,8 @@ const ZONES = [
 ];
 const blocked = (x, y) => { const f = { x:x + 1, y:y + 10, w:8, h:4 }; return f.y < 58 || f.y + 4 > 192 || f.x < 0 || f.x + 8 > W || SOLID.some(s => ov(f, s)); };
 const CARC = [C.r, C.bl, C.gr, C.w, C.o, C.te, C.pu];
-const pSpeed = () => day.weather === 'rain' ? 50 : 56;   // 主角走路速度
+const pSpeed = () => day.weather === 'plum' ? 46 : day.weather === 'rain' ? 50 : 56;   // 主角走路速度：下雨慢一點，梅雨更慢
+const windPush = t => day.weather === 'wind' ? Math.sin(t * .9) * 18 + Math.sin(t * 2.3) * 6 : 0;   // 起風：一陣一陣把人往左右吹（每秒幾格）
 
 SC.street = {
   enter(arg) {
@@ -17,12 +18,13 @@ SC.street = {
     this.t = 0; this.min = 0; this.over = 0; this.shop = null; this.anim = null; this.msg = null; this.flash = 0; this.zone = null;
     this.p = { x:123, y:172, dir:'up', mv:false, anim:0, inv:1.5, frz:0, safe:'mid' };
     this.mate = day.mate ? stand(123, 176, 'up') : null; this.trail = [];
-    const f = 1 + Math.min(.5, (run.day - 1) * .04), rf = day.weather === 'rain' ? .85 : 1;
+    const f = 1 + Math.min(.5, (run.day - 1) * .04), rf = day.weather === 'plum' ? .8 : day.weather === 'rain' ? .85 : 1;   // 雨天車子開慢一點，梅雨更慢
     this.lanes = [{ y:79, dir:1, v:(52 + Math.random() * 18) * f * rf, cd:.2 }, { y:98, dir:-1, v:(46 + Math.random() * 18) * f * rf, cd:1 }];
     this.cars = [];
-    this.boss = run.day >= 2 && day.wd !== 4 ? { x:8, y:106, dir:'right', mv:true, anim:0, wait:0, sp:Math.min(46, 20 + run.day * 3), say:0 } : null;
-    this.drops = day.weather === 'rain' ? Array.from({ length:70 }, () => ({ x:Math.random() * W, y:Math.random() * H })) : null;   // 只有下雨天才有雨滴
-    this.say(day.mate ? '跟同事一起去買飲料！' : day.wd === 4 ? '週五！經理今天請假～' : day.cart ? '咦？好像有神秘攤車出現了！' : '下午三點，飲料時間！', 2.5);
+    this.boss = run.day >= 2 && day.wd !== 4 && !stayWeek(run.day) ? { x:8, y:106, dir:'right', mv:true, anim:0, wait:0, sp:Math.min(46, 20 + run.day * 3), say:0 } : null;
+    this.drops = wet(day.weather) ? Array.from({ length: day.weather === 'plum' ? 120 : 70 }, () => ({ x:Math.random() * W, y:Math.random() * H })) : null;   // 下雨天才有雨滴，梅雨更密
+    this.leaves = day.weather === 'wind' ? Array.from({ length:14 }, () => ({ x:Math.random() * W, y:14 + Math.random() * (H - 14), v:50 + Math.random() * 40, ph:Math.random() * 6 })) : null;   // 起風：滿街飛的落葉
+    this.say(day.mate ? '跟同事一起去買飲料！' : day.stayEv === 'cart' ? '攤車老闆真的來了！' : stayWeek(run.day) ? '經理去北海道了，街上好安靜～' : day.wd === 4 ? '週五！經理今天請假～' : day.cart ? '咦？好像有神秘攤車出現了！' : '下午三點，飲料時間！', 2.5);
   },
   say(text, t = 2) { this.msg = { text, t }; },
   // 同事沿著主角走過的路跟在後面
@@ -37,6 +39,7 @@ SC.street = {
   update(dt) {
     const p = this.p; this.t += dt;
     if (this.drops) for (const d of this.drops) { d.y += 170 * dt; d.x -= 35 * dt; if (d.y > H) { d.y = 0; d.x = Math.random() * (W + 40); } }
+    if (this.leaves) for (const l of this.leaves) { l.x += (l.v + windPush(this.t) * 3) * dt; l.y += Math.sin(this.t * 3 + l.ph) * 20 * dt; if (l.x > W + 4) { l.x = -4; l.y = 14 + Math.random() * (H - 14); } if (l.x < -6) l.x = W; }
     if (this.over > 0) { this.over -= dt; if (this.over <= 0) go('dayend', this.endKind); return; }
     if (this.anim) { this.animUpdate(dt); return; }   // 喝飲料動畫中：不接受任何操作，時間暫停
     if (this.shop) { this.shopUpdate(dt); return; }
@@ -62,6 +65,7 @@ SC.street = {
       const ny = p.y + vy * sp * dt; if (!blocked(p.x, ny)) p.y = ny;
       p.anim += dt;
     }
+    if (p.frz <= 0) { const nx = p.x + windPush(this.t) * dt; if (!blocked(nx, p.y)) p.x = nx; }   // 起風：站著不動也會被吹走
     this.follow(dt);
     const fy = p.y + 10;
     if (fy + 4 <= 74) p.safe = 'top'; else if (fy >= 114) p.safe = 'mid';
@@ -173,11 +177,14 @@ SC.street = {
     if (!(p.inv > 0 && (this.t * 10 | 0) % 2 && p.frz <= 0)) ents.push([p.y + 14, () => {
       person(p, PM, 1, day.drink);
       if (run.stress > 70 && this.t % 1 < .6) R(p.x + 9, p.y + 1, 1, 2, C.cy);
-      if (day.weather === 'cold' && this.t % 1.2 < .4 && p.dir !== 'up') R(p.x + (p.dir === 'left' ? -2 : p.dir === 'right' ? 10 : 4), p.y + 6, 2, 2, 'rgba(244,244,244,.8)');
+      if ((day.weather === 'cold' || day.weather === 'damp') && this.t % 1.2 < .4 && p.dir !== 'up') R(p.x + (p.dir === 'left' ? -2 : p.dir === 'right' ? 10 : 4), p.y + 6, 2, 2, 'rgba(244,244,244,.8)');
     }]);
     ents.sort((a, b) => a[0] - b[0]).forEach(e => e[1]());
     if (this.drops) { R(0, 14, W, H, 'rgba(26,28,44,.22)'); for (const d of this.drops) R(d.x, d.y, 1, 3, 'rgba(115,239,247,.6)'); }
+    if (this.leaves) for (const l of this.leaves) { R(l.x, l.y, 2, 2, (l.ph | 0) % 2 ? C.o : C.y); R(l.x + 1, l.y + 2, 1, 1, C.br); }
     if (day.weather === 'cold') R(0, 14, W, H, 'rgba(65,166,246,.12)');
+    if (day.weather === 'damp') R(0, 14, W, H, 'rgba(148,176,194,.18)');   // 濕冷：灰濛濛
+    if (day.weather === 'plum') R(0, 14, W, H, 'rgba(26,28,44,.12)');   // 梅雨：再暗一點
     if (day.weather === 'hot') R(0, 14, W, H, 'rgba(239,125,87,.12)');
     if (this.flash > 0) R(0, 0, W, H, 'rgba(177,62,83,.35)');
     hud(`15:${pad(Math.floor(this.min))}`);
@@ -210,7 +217,7 @@ SC.street = {
     }
     const x = 108, y = 58 + (happy ? -Math.round(Math.abs(Math.sin((t - ANIM.sip) * 7)) * 4) : 0);
     R(x - 4, y + 58, 48, 3, 'rgba(0,0,0,.25)');
-    person(stand(x, y), PM, k);
+    person(stand(x, y), this.outfit || PM, k);   // 員工旅遊時穿羽絨外套（見 trip.js 的 drawHkAnim）
     if (day.mate) person(stand(56, 104), CM, 2, d);
     if (happy) {
       for (const ex of [x + 12, x + 24]) { R(ex, y + 12, 4, 4, SKIN); R(ex, y + 14, 1, 1, C.k); R(ex + 1, y + 13, 2, 1, C.k); R(ex + 3, y + 14, 1, 1, C.k); }

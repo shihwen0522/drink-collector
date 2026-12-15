@@ -1,13 +1,14 @@
 // 存檔、遊戲進度、場景切換
 'use strict';
 const KEY = 'drink-collector-v1';
-let save = { owned:{}, run:null, best:0, cleared:false, watch:{}, seen:{} };   // watch：收藏的手錶；seen：看過的電影（和圖鑑一樣，重新開始也保留）
+let save = { owned:{}, run:null, best:0, cleared:false, watch:{}, seen:{}, hk:{}, sv:{} };   // watch：收藏的手錶；seen：看過的電影；hk：北海道飲料；sv：伴手禮（和圖鑑一樣，重新開始也保留）
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.owned) save = Object.assign(save, s); } catch (e) {}
+if (save.sv.sv5) { save.sv.mb1 = save.sv.mb1 || save.sv.sv5; delete save.sv.sv5; }   // 舊存檔：伴手禮「小樽音樂盒」改成音樂盒堂的「木紋音樂盒」
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 const ownedCount = () => DR.filter(d => save.owned[d.id]).length;
 let run = null, day = null;
 // 一天進行中也存檔（run.today），重新整理網頁不能重抽或重玩這一天
-// phase：morning 早晨｜work 上班中｜pm 下午三點｜street 街上｜ot 加班中｜otdone 加班結束｜weekend 假日行程中
+// phase：morning 早晨｜work 上班中｜pm 下午三點｜street 街上｜ot 加班中｜otdone 加班結束｜weekend 假日行程中｜trip 員工旅遊行程中
 function saveDay(phase) { run.today = { ...day, drink: day.drink ? day.drink.id : null, phase }; save.run = { ...run }; persist(); }
 function loadDay(t) { day = { ...t, log: (t.log || []).map(l => [...l]), ev: { car:0, boss:0, ...t.ev }, drink: t.drink ? DR.find(d => d.id === t.drink) || null : null }; delete day.phase; }   // 複製明細與事件，不和存檔共用同一份
 const avail = d => !d.cond || (d.cond === 'fri' ? day.wd === 4 : d.cond === 'cart' ? day.cart : d.cond === 'mate' ? !!day.mate : d.cond === 'stress' ? day.ws >= 70 : d.cond === day.weather);

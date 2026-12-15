@@ -38,6 +38,7 @@ const SONGS = {
   title: SONG(104, 'E5 - - D5 C5 - G4 - A4 - C5 - D5 - - - E5 - - G5 E5 - D5 - C5 - D5 - C5 - - -', 'C3 - G2 - A2 - E2 - F2 - C3 - G2 - - - C3 - G2 - A2 - E2 - F2 - G2 - C3 - - -'),
   work: SONG(150, 'A4 C5 E5 C5 A4 C5 E5 C5 G4 B4 D5 B4 G4 B4 D5 B4 F4 A4 C5 A4 F4 A4 C5 A4 E4 G#4 B4 G#4 E5 - - -', 'A2 - A2 - A2 - A2 - G2 - G2 - G2 - G2 - F2 - F2 - F2 - F2 - E2 - E2 - E2 - E2 -'),
   weekend: SONG(96, 'G4 - B4 - D5 - B4 - C5 - E5 - D5 - - - B4 - D5 - G5 - E5 - D5 - C5 - B4 - G4 -', 'G2 - D3 - G2 - D3 - C3 - G3 - D3 - A2 - G2 - D3 - E3 - B2 - C3 - D3 - G2 - - -'),
+  trip: SONG(100, 'E5 - G5 - A5 - G5 E5 D5 - E5 - C5 - - - D5 - E5 - G5 - E5 D5 C5 - A4 - C5 - - -', 'A2 - E3 - F2 - C3 - C3 - G3 - A2 - E3 - G2 - D3 - C3 - G3 - F2 - C3 - A2 - E3 -'),   // 北海道員工旅遊
   street: SONG(132, 'C5 - E5 G5 A5 G5 E5 - F5 - A5 - G5 - E5 - D5 - F5 E5 D5 - C5 - D5 E5 D5 C5 A4 - G4 -', 'C3 G3 C3 G3 C3 G3 C3 G3 F2 C3 F2 C3 C3 G3 C3 G3 D3 A3 D3 A3 G2 D3 G2 D3 F2 C3 F2 C3 G2 D3 G2 B2'),
 };
 let song = null, step = 0, nextT = 0;
